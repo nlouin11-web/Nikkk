@@ -1,0 +1,22 @@
+# Dialogue: (id, speaker, text, pause_after_s)  C = Courier (masked), Y = You (POV)
+LINES = [
+ ("c1","C","Package for you, ma'am.",0.35),
+ ("c2","C","Just need a signature.",0.4),
+ ("y1","Y","Oh, sure.",0.9),
+ ("c3","C","Thank you.",0.5),
+ ("c4","C","It's freezing out here...",0.3),
+ ("c5","C","Mind if I come inside? Just to warm up.",0.6),
+ ("y2","Y","Oh, um... sorry.",0.25),
+ ("y3","Y","My husband doesn't like strangers inside.",0.4),
+ ("c6","C","Oh, that's alright...",0.5),
+ ("y4","Y","Honey!",0.3),
+ ("y5","Y","The package is here!",1.8),
+ ("c7","C","Alright, well...",0.3),
+ ("c8","C","Stay warm!",1.85),
+ ("c9","C","Nobody answered you.",0.35),
+ ("c10","C","You live alone,",0.1),
+ ("c11","C","don't you?",0.6),
+ ("c12","C","I'll only be a minute.",0.3),
+ ("c13","C","I promise.",0.6),
+ ("c14","C","Okay?",0.3),
+]
