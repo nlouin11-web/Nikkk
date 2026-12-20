@@ -15,3 +15,9 @@ A POV horror skit in the "what would you do?" style: someone at the door won't l
 - Keyframing `hide_render` on an empty does not hide its children. Key every child with CONSTANT interpolation.
 - A POV doorway needs the camera kept outside the door's swing radius. Turn the camera toward the gap for any reveal at the door edge.
 - Face fill: a soft area light parented to the camera keeps a masked face readable in close-ups without warm spill from the house.
+
+## QA round 1 (fake viewers)
+- Picky Critic: captions at y=1180 covered the grin in the close-up → captions drop to y=1560 once the courier forces the door.
+- Sound-Off Viewer: end card wrapped "DO?" onto its own line and collided with "Comment A or B" → explicit two-line title, subtitle moved down.
+- Render: lavapipe segfaults randomly (~1 per 1000 frames) → 40-frame chunks in fresh processes with retries; a 2h background job limit is hit at ~1200 frames, so restart the loop from the last chunk.
+- Known: 8-sample Eevee grain on the porcelain mask in the close-up; raise EEVEE_SAMPLES to 16+ if render time allows.

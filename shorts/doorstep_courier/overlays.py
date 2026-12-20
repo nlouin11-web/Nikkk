@@ -38,7 +38,9 @@ im.save(f"{OUT}/hook.png"); items.append(("hook.png", 0.0, 3.2))
 # captions
 for l in lines:
     col = (255, 214, 92, 255) if l["sp"] == "C" else (255, 255, 255, 255)
-    im = text_img(l["text"], 64, col, 8, y=1180)
+    # close-in shot: the face fills the frame, so drop captions below the grin
+    cy = 1560 if l["start"] >= EV["force_open"][0] else 1180
+    im = text_img(l["text"], 64, col, 8, y=cy)
     im.save(f"{OUT}/cap_{l['id']}.png"); items.append((f"cap_{l['id']}.png", l["start"], l["end"] + 0.15))
 
 
@@ -73,8 +75,9 @@ for i, n in enumerate((3, 2, 1)):
 # end card (full frame)
 e0, e1 = EV["endcard"]
 im = Image.new("RGBA", (W, H), (0, 0, 0, 255))
-im.alpha_composite(text_img("WHAT WOULD YOU DO?", 78, (255, 255, 255, 255), 0, y=860))
-im.alpha_composite(text_img("Comment A or B", 66, (255, 214, 92, 255), 0, y=990, fpath=F_BOLD))
+im.alpha_composite(text_img("WHAT WOULD", 96, (255, 255, 255, 255), 0, y=800, maxw=1000))
+im.alpha_composite(text_img("YOU DO?", 96, (255, 255, 255, 255), 0, y=915, maxw=1000))
+im.alpha_composite(text_img("Comment A or B", 66, (255, 214, 92, 255), 0, y=1075, fpath=F_BOLD))
 im.save(f"{OUT}/endcard.png"); items.append(("endcard.png", e0, TOTAL + 1))
 json.dump(dict(items=items, total=TOTAL), open(f"{OUT}/items.json", "w"))
 print(len(items), "overlays; total", round(TOTAL, 2))
