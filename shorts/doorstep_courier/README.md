@@ -21,3 +21,12 @@ A POV horror skit in the "what would you do?" style: someone at the door won't l
 - Sound-Off Viewer: end card wrapped "DO?" onto its own line and collided with "Comment A or B" → explicit two-line title, subtitle moved down.
 - Render: lavapipe segfaults randomly (~1 per 1000 frames) → 40-frame chunks in fresh processes with retries; a 2h background job limit is hit at ~1200 frames, so restart the loop from the last chunk.
 - Known: 8-sample Eevee grain on the porcelain mask in the close-up; raise EEVEE_SAMPLES to 16+ if render time allows.
+
+## v2: realistic rebuild (`v2/`)
+- Primitives can never look realistic. v2 fits CC0 MakeHuman data (body, photo skin, teeth, suit; `fetch_assets.sh`) and renders in Cycles on CPU.
+- Run: `ASSETS=<dir> python v2/build2.py durations.json v2.blend`, then `PCT=75 SPP=4 python v2/render_chunk.py v2.blend frames 0 1256`, then `compose.py`. Timeline, sound and overlays are shared with v1.
+- 540x960 at 4 samples plus denoise looks the same as 6-12 samples: about 5 s/frame on 4 cores, roughly 2 h in all.
+- Render a 30% / 3-sample animatic of every 5th frame first (2 min); it catches pose and framing bugs before the long render.
+- `REACH` lines from build2.py show when a hand cannot reach its target. Fix shoulder or prop positions until they are near zero.
+- Straps on deforming cloth: shrinkwrap to the coat after the armature, or they cut through the lapel.
+- Rejected: optical-flow in-between frames. Rain makes smudges and warps the street lamps.

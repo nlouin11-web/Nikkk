@@ -70,7 +70,7 @@ def choice(n):
 c0, c1 = EV["choice"]
 choice(0).save(f"{OUT}/choice_0.png"); items.append(("choice_0.png", c0, c0 + 0.6))
 for i, n in enumerate((3, 2, 1)):
-    choice(n).save(f"{OUT}/choice_{n}.png"); items.append((f"choice_{n}.png", c0 + 0.6 + i, min(c1, c0 + 1.6 + i)))
+    choice(n).save(f"{OUT}/choice_{n}.png"); items.append((f"choice_{n}.png", c0 + 0.6 + i, c1 if n == 1 else c0 + 1.6 + i))
 # end card (full frame)
 e0, e1 = EV["endcard"]
 im = Image.new("RGBA", (W, H), (0, 0, 0, 255))
