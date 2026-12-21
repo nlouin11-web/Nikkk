@@ -38,8 +38,7 @@ im.save(f"{OUT}/hook.png"); items.append(("hook.png", 0.0, 3.2))
 # captions
 for l in lines:
     col = (255, 214, 92, 255) if l["sp"] == "C" else (255, 255, 255, 255)
-    # close-in shot: the face fills the frame, so drop captions below the grin
-    cy = 1560 if l["start"] >= EV["force_open"][0] else 1180
+    cy = 1180
     im = text_img(l["text"], 64, col, 8, y=cy)
     im.save(f"{OUT}/cap_{l['id']}.png"); items.append((f"cap_{l['id']}.png", l["start"], l["end"] + 0.15))
 

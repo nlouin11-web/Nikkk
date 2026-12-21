@@ -8,10 +8,13 @@ inputs = ["-framerate", "30", "-i", os.path.join(FR, "f_%04d.png")]
 for png, *_ in items:
     inputs += ["-loop", "1", "-framerate", "30", "-t", f"{total + 1:.2f}", "-i", os.path.join(OV, png)]
 inputs += ["-i", AUD]
-# grade: gentle S-curve, cool shadows, vignette, fine grain; hold last rendered frame under the end card
-f = ["[0:v]scale=1080:1920:flags=lanczos,tpad=stop_mode=clone:stop_duration=3,"
-     "curves=master='0/0 0.25/0.21 0.75/0.8 1/1':blue='0/0.03 0.5/0.5 1/0.97',"
-     "vignette=angle=PI/5,noise=alls=6:allf=t,format=yuv420p[b0]"]
+LOOKS = dict(
+    v1="curves=master='0/0 0.25/0.21 0.75/0.8 1/1':blue='0/0.03 0.5/0.5 1/0.97',vignette=angle=PI/5,noise=alls=6:allf=t",
+    # v2 frames are path-traced and already graded: calm denoiser shimmer, lift for phones, crisp the upscale, film grain
+    v2="curves=master='0/0 0.2/0.23 0.5/0.55 1/1',unsharp=5:5:0.55:5:5:0,vignette=angle=PI/7,noise=alls=7:allf=t")
+PRE = {"v1": "", "v2": "hqdn3d=1.2:1:5:4,"}
+look = os.environ.get("LOOK", "v2")
+f = [f"[0:v]{PRE[look]}scale=1080:1920:flags=lanczos,tpad=stop_mode=clone:stop_duration=3,{LOOKS[look]},format=yuv420p[b0]"]
 prev = "b0"
 for i, (png, s, e) in enumerate(items, start=1):
     nxt = f"b{i}"
