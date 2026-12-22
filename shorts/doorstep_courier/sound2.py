@@ -72,7 +72,7 @@ for k, t in enumerate(EV["knock"]):
 put("fx", S("mechanical-latch-heavy"), .48, -10)
 put("fx", room(np.stack([creak(.7, 26, 60)] * 2, 1), .4, .3), o[0], -19, -.25)
 put("fx", S("props-tape"), 3.35, -30); put("fx", S("foley-card-touch"), 3.6, -19)          # clipboard
-put("fx", S("writing-pen-write"), EV["sign"][0] + .3, -13, .15); put("fx", S("writing-pen-tick"), EV["sign"][1] - .2, -14, .15)
+pw = S("writing-pen-write")[:int(.62 * SR)]; pw[-2000:] *= np.linspace(1, 0, 2000)[:, None]; put("fx", pw, 6.52, -13, .15); put("fx", S("writing-pen-tick"), EV["sign"][1] - .2, -14, .15)
 put("fx", S("foley-paper-slide"), 7.35, -20); put("fx", S("props-box-open", .85), 7.6, -13, .1)  # parcel changes hands
 put("fx", S("foley-fabric-slide"), 8.05, -17)
 for t, g in ((8.75, -17), (9.7, -21), (11.6, -20), (12.7, -19), (17.8, -21), (23.45, -19)): put("fx", S("foley-fabric-slide", rng.uniform(.8, 1.05)), t, g, rng.uniform(-.3, .3))
@@ -118,12 +118,13 @@ def env(p):
     a, sr = sf.read(p); n = sr // 30; a = a[:len(a) // n * n]; return np.sqrt((a.reshape(-1, n) ** 2).mean(1))
 talk = np.zeros(N)
 for l in lines:
-    p = f"{HERE}/audio2/{l['id']}.wav"; a, b = env(f"{HERE}/audio/{l['id']}.wav"), env(p); n = min(len(a), len(b))
-    lag = max(range(-2, 3), key=lambda k: np.corrcoef(a[max(0, -k):n - max(0, k)], b[max(0, k):n - max(0, -k)])[0, 1])
+    p = f"{HERE}/audio2/{l['id']}.wav"; a, b = env(f"{HERE}/lips/{l['id']}.wav"), env(p); n = min(len(a), len(b))
+    lag = max(range(-3, 4), key=lambda k: np.corrcoef(a[max(0, -k):n - max(0, k)], b[max(0, k):n - max(0, -k)])[0, 1])
+    if l["sp"] == "Y": lag = 0
     x = sf.read(p)[0]; x = np.stack([x, x], 1); inside = l["id"] in ("y4", "y5"); g = 0
     x = room(x, .55, .16) if inside else room(x, .22, .05)          # she calls into the house; everything else stays dry
-    if l["id"] in ("c10", "c11", "c13", "c14"): g = 1
-    t0 = l["start"] - lag / 30; put("vox", x, t0, g); talk[int(t0 * SR):int(l["end"] * SR)] = 1
+    if l["start"] > EV["force_open"][1]: g = 2.5
+    t0 = l["start"] - lag / 30; put("vox", x, t0, g); talk[int(t0 * SR):int(t0 * SR) + int(.98 * len(sf.read(p)[0]))] = 1
 
 # ---- mix: effects step back under speech, then a linear gain (limiter only catches stray peaks)
 k = np.exp(-np.arange(int(.4 * SR)) / (.09 * SR)); duck = fftconvolve(np.concatenate([talk[int(.05 * SR):], np.zeros(int(.05 * SR))]), k / k.sum())[:N].clip(0, 1)[:, None]

@@ -372,7 +372,7 @@ def env(path):
     return np.convolve(np.pad(e, 1, mode="edge"), [.25, .5, .25], "valid")
 talk = np.zeros(LAST + 40)
 for l in lines:
-    if l["sp"] == "C": e = env(f"{os.path.dirname(os.path.abspath(DUR))}/audio/{l['id']}.wav"); i = int(round(l["start"] * FPS)); talk[i:i + len(e)] = np.maximum(talk[i:i + len(e)], e[:len(talk) - i])
+    if l["sp"] == "C": e = env(f"{os.path.dirname(os.path.abspath(DUR))}/lips/{l['id']}.wav"); i = int(round(l["start"] * FPS)); talk[i:i + len(e)] = np.maximum(talk[i:i + len(e)], e[:len(talk) - i])
 def wob(t, s, k): return sum(math.sin(t * f * k + s * p) * a for f, p, a in ((1.0, 1.7, .5), (2.3, 4.1, .3), (4.1, 2.9, .2)))
 
 s0, s1 = EV["sign"]; g0 = s1 + .1; g1 = s1 + .75; v0, v1 = EV["shiver"]; c0, c1 = EV["door_close"]; g = EV["grab"]; f0, f1 = EV["force_open"]; t0, t1 = EV["tilt"]; p0, p1 = EV["pan_out"]; b0, b1 = EV["pan_back"]; d0, d1 = EV["door_open"]; h0, h1 = EV["hand_knob"]; END = LAST / FPS; y4 = L["y4"]["start"]; c9 = L["c9"]["start"]

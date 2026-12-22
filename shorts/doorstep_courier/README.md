@@ -37,3 +37,10 @@ A POV horror skit in the "what would you do?" style: someone at the door won't l
 - Effects: CC0 recordings (`@fastmotion/sfx`). Rain is separate drops, never a noise bed. Leave real quiet before scares.
 - Master: linear gain and a peak limiter, no saturation. Effects duck under speech.
 - `the_courier_v3.mp4` = v2 picture (stream copy) + new audio. Avoid sound packs that do not state where recordings came from.
+
+## v4 voices (Supertonic 2, free, offline)
+- Replaces Kokoro: 44.1 kHz, more pitch movement. Courier = speaker 6 (deep), woman = speaker 2.
+- `voice.py` records many takes per line and keeps the best for clarity, expression and lip match. Changing punctuation changes the rhythm. Run line groups in parallel with THREADS=1.
+- Off-camera speaker: do not squeeze her into the old slot, only end before the next line.
+- If no take matches the lips: put the new take in `lips/`, rebuild, and re-render only that line's frames (seamless, about 5 s/frame).
+- Keep foley (pen) out from under dialogue.
