@@ -30,3 +30,10 @@ A POV horror skit in the "what would you do?" style: someone at the door won't l
 - `REACH` lines from build2.py show when a hand cannot reach its target. Fix shoulder or prop positions until they are near zero.
 - Straps on deforming cloth: shrinkwrap to the coat after the armature, or they cut through the lapel.
 - Rejected: optical-flow in-between frames. Rain makes smudges and warps the street lamps.
+
+## v3 sound (`voice.py`, `sound2.py`)
+- Feedback on v2: effects "too static", voice "not clean". Causes: a constant filtered-noise rain bed under everything, all effects synthesised, the courier voice pitch-shifted + time-stretched + echoed, and tanh saturation on the master.
+- Voice: blend Kokoro styles for depth, never pitch-shift. Match each take to its slot with the speed setting, then nudge by whole frames so baked lip sync holds.
+- Effects: CC0 recordings (`@fastmotion/sfx`). Rain is separate drops, never a noise bed. Leave real quiet before scares.
+- Master: linear gain and a peak limiter, no saturation. Effects duck under speech.
+- `the_courier_v3.mp4` = v2 picture (stream copy) + new audio. Avoid sound packs that do not state where recordings came from.
