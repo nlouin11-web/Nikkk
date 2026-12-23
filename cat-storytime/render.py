@@ -211,10 +211,10 @@ def s_food(t):
     if t < b:
         tint(DAY); im = set_kitchen().copy(); u = ph(t, wd("food", 2) - .1, b); p = Pen(im, 0, 0)
         jump = abs(math.sin(t * 9)) * 26 * (t > wd("food", 2) - .1)
-        sit(Pen(im, 246, 452 - jump, 1.5, sy=1 - .06 * (jump < 4)), tph=t * 9, headkw=dict(op=1, wide=1.08, pupil=1, look=(-.8, -.3 + u), mouth="open", mo=.6 + .4 * math.sin(t * 12)), hr=-.06)
+        sit(Pen(im, 246, 452 - jump, 1.5, sy=1 - .06 * (jump < 4)), tph=t * 9, headkw=dict(op=1, wide=1.08, pupil=1, look=(-.8, -.3 + u), mouth="open", mo=1), hr=-.06)
         bowl(im, 98, 458, 1.55, u)
         bx, by = 86, 250 + 4 * math.sin(t * 20); q = Pen(im, bx, by, 1.2, 2.25)
-        p.limb([(-10, 200), (58, 232)], [17, 14], col=(98, 140, 200), sh=(70, 104, 160)); q.part([[(-30, -44), (30, -44), (30, 40), (-30, 40)]], col=(80, 176, 120), sh=(52, 134, 92), hi=(130, 214, 160)); q.part([ell(0, 0, 18, 18)], col=(255, 240, 210)); head(q.sub(0, 3, math.pi, .3)); p.part([ell(62, 240, 14, 12)], col=SK, sh=SK_S)
+        p.limb([(-10, 200), (58, 232)], [17, 14], col=(98, 140, 200), sh=(70, 104, 160)); q.part([[(-30, -44), (30, -44), (30, 40), (-30, 40)]], col=(80, 176, 120), sh=(52, 134, 92), hi=(130, 214, 160)); q.part([ell(0, 0, 18, 18)], col=(255, 240, 210)); head(q.sub(0, 3, math.pi, .3), talk=0); p.part([ell(62, 240, 14, 12)], col=SK, sh=SK_S)
         if u > 0:
             for i in range(26):
                 z = (t * 2.6 + i / 26) % 1; p.part(circles=[(100 + math.sin(i * 7) * 13, 290 + z * z * 130, 4.5)], col=[(176, 110, 60), (198, 130, 74)][i % 2], out=(92, 52, 40))
@@ -223,7 +223,7 @@ def s_food(t):
             if 0 < z < 1: heart(im, 190 + i * 32 + 8 * math.sin(z * 7 + i), 250 - z * 90, 11 * math.sin(math.pi * min(1, z * 1.4 + .1)))
         return im
     tint(DAY); im = rays(t, (255, 206, 92), (255, 226, 130)); a = t - b
-    head(Pen(im, 180, 296 - abs(math.sin(t * 8)) * 10, lerp(1.9, 2.55, clamp(pop(t, b, .3), 0, 1.05)), .07 * math.sin(t * 8)), op=1 if t < wd("food", 10) else 0, happy=True, pupil=1, wide=1.14, mouth="open", mo=.75 + .25 * math.sin(t * 11), blush=True)
+    head(Pen(im, 180, 296 - abs(math.sin(t * 8)) * 10, lerp(1.9, 2.55, clamp(pop(t, b, .3), 0, 1.05)), .07 * math.sin(t * 8)), op=1 if t < wd("food", 10) else 0, happy=True, pupil=1, wide=1.14, mouth="open", mo=1, blush=True)
     for i in range(14):
         z = (a * .7 + i * .37) % 1; heart(im, (i * 83) % 350 + 6, 620 - z * 560, 6 + i % 3 * 4, [(255, 92, 120), (255, 140, 160), (240, 70, 90)][i % 3])
     return im
@@ -231,7 +231,7 @@ def s_bites(t):
     t0 = S("bites"); d0 = wd("bites", 2) - .12; tint(DAY); im = set_kitchen().copy()
     if t < d0:
         k = (t - t0 + .1) * 3.6; n = min(3, int(k) + 1); dip = abs(math.sin(k * math.pi)); 
-        sit(Pen(im, 180, 400, 1.7), tph=t * 3, headkw=dict(op=.35, pupil=.6, look=(0, 1), mouth="open", mo=dip), hy=36 + 14 * dip); bowl(im, 180, 462, 1.6, .97)
+        sit(Pen(im, 180, 400, 1.7), tph=t * 3, headkw=dict(op=.35, pupil=.6, look=(0, 1), mouth="open", mo=3.2 * dip, talk=.25), hy=36 + 14 * dip); bowl(im, 180, 462, 1.6, .97)
         q = random.Random(int(k * 6))
         for _ in range(5): Pen(im, 0, 0).part(circles=[(180 + q.uniform(-70, 70), 400 + q.uniform(-20, 30), 3)], col=(198, 130, 74), out=(92, 52, 40))
         s = f"{n}"; outlined(ImageDraw.Draw(im), 288, 170, s, 9, (255, 220, 70))
@@ -271,7 +271,7 @@ def s_bird(t):
     if t < c:
         im = set_window().copy(); birdy(im, 92, 299, 1.7, hop, 0, sing); frame_window(im); back(Pen(im, 226, 478, 1.35), tph=t * (3 if t < wd("bird", 2) else 14), breath=math.sin(t * 3), turn=.05 * math.sin(t * 2)); return push(im, 1 + .1 * ph(t, S("bird"), c), 180, 320)
     im = rays(t * .3, (150, 26, 44), (176, 38, 54), 180, 300, 18); r = 1.5 * math.sin(t * 80)
-    head(Pen(im, 180 + r, 306, 2.45 + .4 * ease(ph(t, c, E("bird")))), op=.72, slant=.62, pupil=.08, mouth="chatter", mo=.5 + .5 * math.sin(t * 60), ear=(-.25, -.25)); return im
+    head(Pen(im, 180 + r, 306, 2.45 + .4 * ease(ph(t, c, E("bird")))), op=.72, slant=.62, pupil=.08, mouth="chatter", mo=.7 + .9 * (math.sin(t * 60) > 0), ear=(-.25, -.25)); return im
 def s_glass2(t):
     t0 = S("glass2"); tint(DAY); im = set_window().copy(); u = ease(ph(t, t0 - .15, t0 + .1)); hit = t0 + .1; sq = 1 + .16 * math.exp(-max(0, t - hit) * 5) * (t > hit)
     birdy(im, 100, 296, 1.5, 0, .25 * ease(ph(t, t0 + .5, t0 + .8)), 0)
@@ -327,10 +327,10 @@ def s_blink(t):
         return im
     tint((1.0, .92, .86))
     if t < c:
-        im = bg(180); o = 1 - ease(ph(t, b, b + .55)) + ease(ph(t, b + .95, b + 1.5)); head(Pen(im, 180, 306 + math.sin(t * 2) * 2, 2.35 + .35 * ph(t, S("blink"), c)), op=o * .95, pupil=.9, happy=False, blush=t > b + .4, mouth="w"); return im
+        im = bg(180); o = 1 - ease(ph(t, b, b + .55)) + ease(ph(t, b + .95, b + 1.5)); head(Pen(im, 180, 306 + math.sin(t * 2) * 2, 2.35 + .35 * ph(t, S("blink"), c)), op=o * .95, pupil=.9, happy=False, blush=t > b + .4, mouth="w", talk=.55); return im
     im = bg(180); q = Pen(im, 0, 0); a = t - c; q.part([[(-10, 396), (370, 396), (370, 660), (-10, 660)]], col=(196, 92, 96), hi=(230, 136, 130))
     o = 1 - ease(ph(t, c + .25, c + .7)) + ease(ph(t, c + 1.25, c + 1.7)); hface(Pen(im, 104, 300, 1.9), max(.0, o), "smile", 0, (.7, 0), blush=True); Pen(im, 104, 300, 1.9).part([[(-40, 90), (-34, 48), (-12, 38), (0, 46), (12, 38), (34, 48), (40, 90)]], col=(98, 140, 200), sh=(70, 104, 160))
-    sit(Pen(im, 258, 450, 1.45), tph=t * 2, headkw=dict(op=o if o > .1 else 0, happy=True, pupil=.95, look=(-.8, 0), blush=True), hr=-.1)
+    sit(Pen(im, 258, 450, 1.45), tph=t * 2, headkw=dict(op=o if o > .1 else 0, happy=True, pupil=.95, look=(-.8, 0), blush=True, talk=.6), hr=-.1)
     heart(im, 184, 206 - 10 * a, 30 * clamp(pop(t, wd("blink", 13) - .05, .3), 0, 1.15) * (1 + .06 * math.sin(t * 9))); return im
 def s_zoom(t):
     t0 = S("zoom") - .1; a = t - t0; c = wd("zoom", 4) - .05; e = wd("zoom", 7) + .75; tint((.6, .66, 1))
@@ -393,7 +393,9 @@ def caption(im, t):
             for k, w in enumerate(ws):
                 nx = g[k + 1][1] if k + 1 < len(g) else 1e9; on = w and g[k][1] - .04 <= t < nx - .04; outlined(d, x, y, w, sc, (255, 220, 70) if on else (255, 255, 255)); x += (len(w) + 1) * 6 * sc
             return
+MT = json.load(open(f"{HERE}/mouth.json"))
 def frame(t):
+    q = min(len(MT["open"]) - 1, int(t * 30) * 2); K.TALK[:] = MT["open"][q], MT["wide"][q]
     i = max(k for k, s in enumerate(SC) if t >= s[0] or k == 0); im = SC[i][1](t); a = t - SC[i][0]
     if i and a < .06: im = Image.blend(im, Image.new("RGB", (W, H), (255, 250, 235)), .35 * (1 - a / .06))
     hud(im, t, i); caption(im, t); return im

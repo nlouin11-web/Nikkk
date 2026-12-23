@@ -109,26 +109,44 @@ def ears(p, l=0.0, r=0.0, back=False):
         q.part([tri], **F)
         if not back: q.part([[(-8, 7), (sd * 7, -19), (8, 7)]], col=PNK, sh=(206, 104, 116), out=None)
 
-def head(p, op=1.0, pupil=.5, look=(0, 0), mouth="w", mo=0.0, slant=0.0, ear=(0, 0), happy=False, wide=1.0, puff=0.0, glow=None, whisk=0.0, sweat=False, blush=False, op2=None):
+TALK = [0.0, 1.0]   # openness, width of the narrator's mouth for this frame
+# mood: (corner lift L, corner lift R, half width, lip-dip, resting openness, speech amount)
+MOUTHS = {"w": (3.5, 3.5, 13, 3.2, 0, .62), "flat": (0, 0, 9, 0, 0, .34), "sad": (-5, -5, 11, -.8, 0, .55), "smirk": (.5, 5.5, 11.5, 1.6, 0, .42),
+          "open": (4.5, 4.5, 14.5, 3.2, .16, .74), "yell": (4, 4, 15.5, 2.6, .5, .6), "chatter": (-1, -1, 13.5, 1.6, .10, .62)}
+
+def jaw_open(mouth, mo, talk):
+    base = MOUTHS[mouth][4]; return min(1.1, base * (.3 + .7 * mo) + MOUTHS[mouth][5] * TALK[0] * talk)
+
+def draw_mouth(p, mouth, o):
+    """Muzzle, jaw and lips as one piece: the lip line itself parts, the chin travels with it."""
+    cl, cr, hw, dip, _, _ = MOUTHS[mouth]; k = min(1, o * 2.5)
+    hw *= 1 + (TALK[1] - 1) * k * .9; drop = 17 * o; y0 = 17.5
+    dip *= 1 - .35 * k; L, R = (-hw, y0 - cl), (hw, y0 - cr)
+    p.part([ell(0, 21.5 + drop * .92, max(9, hw * .82), 6.5 + o * 2)], out=None, **C)                       # chin
+    p.part([ell(-9.5, 15, 12.5, 8.4), ell(9.5, 15, 12.5, 8.4)], out=None, **C)                              # whisker pads
+    q = lambda a, c, b, n=7: bez(a, c, b, n)
+    top = q(L, (-hw * .62, y0 + dip * 2), (0, y0)) + q((0, y0), (hw * .62, y0 + dip * 2), R)[1:]
+    if o > .07:
+        low = q(R, (hw * .92, y0 + dip + drop * 1.12), (0, y0 + dip * .6 + drop)) + q((0, y0 + dip * .6 + drop), (-hw * .92, y0 + dip + drop * 1.12), L)[1:]
+        p.part([top + low], col=(112, 26, 44), sh=None, w=2 if p.sc > 1.6 else 1, mcol=(242, 122, 134),
+               marks=[ell(0, y0 + drop * 1.12 + 1, hw * .62, drop * .50)] if o > .2 else [])
+        if o > .16:
+            f = min(6, 2 + drop * .32)
+            for s in (-1, 1): p.part([[(s * hw * .62 - 2.4, y0 + dip * .75), (s * hw * .62 + 2.4, y0 + dip * .75), (s * hw * .60, y0 + dip * .75 + f)]], col=(255, 255, 250), out=None)
+    p.line(top, w=1.8)
+    p.line([(0, 10), (0, y0)], w=1.5)
+    p.part([[(-5.5, 5.5), (5.5, 5.5), (2, 10.5), (0, 11.5), (-2, 10.5)]], col=PNK, sh=(210, 100, 112))
+
+def head(p, op=1.0, pupil=.5, look=(0, 0), mouth="w", mo=0.0, slant=0.0, ear=(0, 0), happy=False, wide=1.0, puff=0.0, glow=None, whisk=0.0, sweat=False, blush=False, op2=None, talk=1.0):
+    o = jaw_open(mouth, mo, talk)
     ears(p, *ear)
     sil = [(-44, 8), (-52, 16), (-43, 17), (-49, 25), (-36, 24), (-22, 33), (0, 36), (22, 33), (36, 24), (49, 25), (43, 17), (52, 16), (44, 8), (43, -8), (34, -24), (18, -33), (0, -35), (-18, -33), (-34, -24), (-43, -8)]
+    sil = [(x, y + (o * 13 * max(0, 1 - abs(x) / 40) ** .6 if y > 23 and abs(x) < 40 else 0)) for x, y in sil]
     if puff: sil = [(x * (1 + puff * .12), y * (1 + puff * .06)) for x, y in sil]
     M = [stripe(0, -29, 2.8, 10), stripe(-10, -28, 2.6, 8, -.2), stripe(10, -28, 2.6, 8, .2),
          stripe(-44, 4, 9, 2.4, .15), stripe(44, 4, 9, 2.4, -.15), stripe(-43, 13, 7, 2.2, -.1), stripe(43, 13, 7, 2.2, .1)]
     p.part([sil], marks=M, w=2 if p.sc > 1.2 else 1, **F)
-    # lower face
-    drop = mo * 9
-    if mouth in ("open", "yell", "chatter"):
-        hh = {"open": 9, "yell": 15, "chatter": 6}[mouth] * (0.25 + .75 * mo)
-        p.part([ell(0, 21 + hh * .55, 9 if mouth != "yell" else 11, hh)], col=(120, 30, 44))
-        if hh > 5: p.part([ell(0, 23 + hh * .95, 6, hh * .42)], col=(240, 120, 130), out=None)
-        p.part([[(-7, 18), (-5, 24), (-3, 18)], [(3, 18), (5, 24), (7, 18)]], col=(255, 255, 255), out=None)
-    p.part([ell(-9, 16, 12, 8.5), ell(9, 16, 12, 8.5)], out=None, **C)
-    p.part([[(-5.5, 6), (5.5, 6), (2, 11), (0, 12), (-2, 11)]], col=PNK, sh=(210, 100, 112))
-    if mouth == "flat": p.line([(0, 12), (0, 16)], w=1.4); p.line([(-8, 19), (8, 19)], w=1.8)
-    elif mouth == "sad": p.line([(0, 12), (0, 16)], w=1.4); p.line([(-9, 22), (-4, 18), (0, 17), (4, 18), (9, 22)], w=1.8)
-    elif mouth == "smirk": p.line([(0, 12), (0, 17)], w=1.4); p.line([(-7, 18), (-2, 20), (4, 19), (11, 14)], w=1.9)
-    else: p.line([(0, 12), (0, 17), (-3, 20), (-8, 20), (-12, 17)], w=1.7); p.line([(0, 17), (3, 20), (8, 20), (12, 17)], w=1.7)
+    draw_mouth(p, mouth, o)
     for sd in (-1, 1):
         for k, a in enumerate((-.16, .02, .2)):
             a += whisk * (.08 * k + .05); p.line([(sd * 21, 14 + k * 3), (sd * 62, 14 + k * 3 + math.sin(a) * 40)], col=(255, 248, 236), w=1.0)
@@ -184,7 +202,7 @@ def curl(p, breath=0.0, headkw=None, tph=0.0):
     p.part([[(x, -30 * b + y * b) for x, y in ell(6, 0, 62, 31)]],
            marks=[stripe(x, -46 + abs(x - 10) * .12, 3, 15, (x - 6) * .012) for x in (-8, 8, 24, 40, 54)], **F)
     p.part([ell(38, -18, 26, 17)], **F)
-    head(p.sub(-36, -25 + breath, -.16, .8), **{**dict(op=0), **(headkw or {})})
+    head(p.sub(-36, -25 + breath, -.16, .8), **{**dict(op=0, talk=0), **(headkw or {})})
     pts = [(62, -20), (56, -6), (36, 0), (10, 0), (-12, -2 + math.sin(tph) * 2), (-26, -5 + math.sin(tph) * 3)]
     p.limb(pts, [8, 8, 6], **F); p.limb(pts[-2:], [6.4, 6], **C); paw(p, 2, -8, 7.5)
 
